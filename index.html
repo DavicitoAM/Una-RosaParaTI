@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una flor para ti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #050505;
+            --rose-red: #ea0043;
+            --rose-glow: #ff0055;
+            --stem-green: #2d6a4f;
+            --stem-glow: #40916c;
+            --gold: #ffd700;
+            --glass: rgba(255, 255, 255, 0.05);
+            --wood-dark: #2c1e10;
+            --wood-light: #5c4325;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 40%, #1a1a1a 0%, #000 90%);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            min-height: 100vh;
+            color: #fff;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .scene-container {
+            position: relative;
+            display: flex; flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            /* Empujamos un poco hacia arriba para dar espacio al mueble */
+            transform: translateY(-30px);
+        }
+
+        /* --- LA CÚPULA --- */
+        .dome {
+            position: relative; /* Necesario para el centrado absoluto de la rosa */
+            width: 240px; height: 380px;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 120px 120px 0 0;
+            border-bottom: none;
+            box-shadow: 
+                inset 10px 0 20px rgba(255,255,255,0.05),
+                inset -10px 0 20px rgba(255,255,255,0.05),
+                0 0 20px rgba(234, 0, 67, 0.15);
+            backdrop-filter: blur(1px);
+            z-index: 10;
+            overflow: hidden;
+            /* IMPORTANTE: Quitamos flexbox para usar posicionamiento absoluto */
+            display: block; 
+        }
+
+        /* Reflejos */
+        .dome::before { content: ''; position: absolute; top: 40px; right: 40px; width: 20px; height: 120px; background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent); border-radius: 50%; transform: rotate(-25deg); }
+        .dome::after { content: ''; position: absolute; top: 40px; left: 40px; width: 10px; height: 60px; background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent); border-radius: 50%; transform: rotate(25deg); }
+
+        /* --- LA ROSA DETALLADA (SVG) --- */
+        .rose-svg {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    margin-left: -110px;   /* mitad de 220px */
+    width: 220px;
+    height: 350px;
+    z-index: 1;
+    overflow: visible;
+}
+
+
+        /* Estilos de líneas SVG */
+        path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .stem { stroke: var(--stem-green); stroke-width: 3; filter: drop-shadow(0 0 5px var(--stem-glow)); }
+        .leaf { stroke: var(--stem-green); stroke-width: 2; filter: drop-shadow(0 0 3px var(--stem-glow)); }
+        .petal { stroke: var(--rose-red); stroke-width: 1.5; filter: drop-shadow(0 0 8px var(--rose-glow)); }
+
+        /* --- EL MUEBLE / ALTAR --- */
+        .furniture-stand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5; /* Debajo de la cúpula */
+        }
+
+        /* Base dorada de la cúpula */
+        .dome-base-ring {
+            width: 280px; height: 30px;
+            background: #1a1510;
+            border-top: 4px solid var(--gold);
+            border-radius: 50%;
+            margin-top: -15px; /* Encaja en la cúpula */
+            z-index: 6;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* Nivel superior del mueble (Madera) */
+        .wood-tier-top {
+            width: 320px; height: 25px;
+            /* Degradado para simular madera redondeada */
+            background: linear-gradient(to right, var(--wood-dark), var(--wood-light), var(--wood-dark));
+            border-radius: 5px;
+            margin-top: -10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+        }
+        
+        /* Nivel medio del mueble */
+        .wood-tier-middle {
+            width: 300px; height: 20px;
+            background: linear-gradient(to right, var(--wood-dark), #4a321c, var(--wood-dark));
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Base ancha del mueble */
+        .wood-tier-bottom {
+            width: 360px; height: 40px;
+            background: linear-gradient(to right, var(--wood-dark), var(--wood-light), var(--wood-dark));
+            border-radius: 0 0 10px 10px;
+            border-bottom: 2px solid #1a0f05;
+            /* Sombra grande para asentarlo en el suelo */
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9), inset 0 2px 5px rgba(255,255,255,0.05);
+        }
+
+
+        /* TEXTO */
+        .quote-box {
+            margin-top: 20px; /* Menos margen porque el mueble ocupa espacio */
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            z-index: 20;
+        }
+        .quote-box p { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.1rem; margin-bottom: 5px; text-shadow: 0 2px 10px rgba(0,0,0,1); }
+        .quote-box span { font-size: 0.8rem; color: #888; font-style: italic; }
+
+        /* LUCIÉRNAGAS */
+        .firefly { position: absolute; width: 3px; height: 3px; background: #ff5e89; border-radius: 50%; box-shadow: 0 0 10px #ff5e89; opacity: 0; pointer-events: none;}
+
+        /* --- LIBRO ROMÁNTICO --- */
+.book-container {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    z-index: 30;
+}
+
+.book {
+    position: relative;
+    width: 410px;      /* más ancho */
+    height: 280px;     /* menos alto */
+    perspective: 1200px;
+    opacity: 0;
+    transform: translateY(30px);
+}
+
+
+
+.cover {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #4b2e1a, #7a5230);
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transform-origin: left;
+    transition: transform 1s ease;
+    z-index: 5;
+}
+
+
+.cover span {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+.book.open .cover {
+    transform: rotateY(-160deg);
+}
+
+.pages {
+    position: absolute;
+    width: 90%;
+    height: 86%;
+    background: #f5f1e8;
+    border-radius: 6px;
+    padding: 22px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+    overflow: hidden;
+}
+
+
+.page {
+    position: absolute;
+    width: 90%;
+    height: 86%;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.page.active {
+    opacity: 1;
+}
+
+.page p {
+  font-size: 18px;        /* antes seguro estaba en 20+ */
+  line-height: 1.25;
+  text-align: center;
+  padding: 30px 40px;
+  color: #333;
+}
+
+
+
+.next-btn {
+    position: absolute;
+    margin-top: 20px;  
+    bottom: -65px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.book.open .next-btn {
+    opacity: 1;
+}
+
+@media (max-width: 600px) {
+
+  .dome {
+    width: 180px;
+    height: 300px;
+  }
+
+  .rose-svg {
+    width: 170px;
+    height: 280px;
+    margin-left: -85px;
+  }
+
+  .book {
+    width: 90vw;
+    height: 240px;
+  }
+
+  .cover span {
+    font-size: 1.1rem;
+  }
+
+  .page p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .next-btn {
+    bottom: -70px;
+  }
+}
+
+
+    </style>
+</head>
+<body>
+
+    <div class="scene-container">
+        
+        <div class="dome">
+            <svg class="rose-svg" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">
+                <g class="stem-group">
+                    <path class="stem" d="M100,400 Q105,300 100,200 C98,160 100,140 100,140" />
+                    <path class="stem" d="M100,320 L105,315 L100,310" /> <path class="stem" d="M102,260 L97,255 L101,250" /> <path class="leaf" d="M100,280 Q70,260 50,290 Q40,300 55,310 Q80,320 100,290" />
+                    <path class="leaf" d="M100,280 Q80,290 60,300" stroke-width="1" /> <path class="leaf" d="M100,230 Q130,210 150,230 Q160,240 145,250 Q120,260 100,240" />
+                    <path class="leaf" d="M100,230 Q120,235 140,240" stroke-width="1" /> </g>
+                <g class="petals-group">
+                    <path class="petal inner" d="M100,100 C90,90 90,110 100,120 C110,110 110,90 100,100" />
+                    <path class="petal inner" d="M100,100 C80,80 80,130 100,135 C120,130 120,80 100,100" />
+                    <path class="petal middle" d="M90,90 Q70,70 70,120 Q80,150 100,145" />
+                    <path class="petal middle" d="M110,90 Q130,70 130,120 Q120,150 100,145" />
+                    <path class="petal middle" d="M85,80 Q100,60 115,80" />
+                    <path class="petal outer" d="M100,145 C70,160 50,120 60,90 C65,70 80,70 90,85" />
+                    <path class="petal outer" d="M100,145 C130,160 150,120 140,90 C135,70 120,70 110,85" />
+                    <path class="petal outer" d="M70,120 Q100,160 130,120" />
+                </g>
+                <circle cx="80" cy="100" r="1" fill="#fff" opacity="0.6" />
+                <circle cx="120" cy="80" r="1" fill="#fff" opacity="0.6" />
+            </svg>
+            <div id="fireflies-container"></div>
+        </div>
+
+        <div class="furniture-stand">
+            <div class="dome-base-ring"></div>
+            <div class="wood-tier-top"></div>
+            <div class="wood-tier-middle"></div>
+            <div class="wood-tier-bottom"></div>
+        </div>
+        
+    </div>
+
+   
+
+    <div class="book-container">
+    <div class="book" id="book">
+        <div class="cover" id="book-cover">
+            <span>Para ti</span>
+        </div>
+
+        <div class="pages">
+            <div class="page active">
+                <p>
+                    Dicen que las rosas son frágiles, pero nadie habla de lo valientes que son.
+                    Crecen entre espinas, aprenden a abrirse despacio y aun así se atreven a regalar su belleza sin pedir nada a cambio.
+                </p>
+            </div>
+            <div class="page">
+                <p>
+                    Esta rosa no nació siendo perfecta. Se fue formando línea por línea, con paciencia,
+                    pensando en alguien especial mientras tomaba forma. Como alguien que conozco
+                </p>
+            </div>
+            <div class="page">
+                <p>
+                    Y tal vez por eso se parece un poco a lo que pienso de ti:
+                    Es bella, elegante y única, tanto que merece un cuidado especial y cariño real.
+                </p>
+            </div>
+            <div class="page">
+                <p>
+                    Si algún día dudas de cuánto significas, mira esta rosa.
+                    Ella existe porque pensé en ti mientras la creaba.
+                    Y porque quería decirte sin palabras que me importas más de lo que pudiera explicar.
+                </p>
+            </div>
+        </div>
+
+        <button class="next-btn" id="nextPage">Siguiente</button>
+    </div>
+</div>
+
+
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- ANIMACIÓN DE DIBUJADO ---
+            var tl = anime.timeline({ easing: 'linear', duration: 4000 });
+
+            tl.add({ // Tallo y hojas
+                targets: ['.stem', '.leaf'],
+                strokeDashoffset: [anime.setDashoffset, 0],
+                easing: 'easeInOutSine', duration: 2500,
+                delay: function(el, i) { return i * 200 },
+            })
+            .add({ // Pétalos
+                targets: '.petal',
+                strokeDashoffset: [anime.setDashoffset, 0],
+                easing: 'easeInOutSine', duration: 3500,
+                delay: function(el, i) { return i * 150 },
+            }, '-=1500')
+            .add({ // Relleno y color neón
+                targets: ['.petal', '.stem', '.leaf'],
+                fill: function(el) { return el.classList.contains('petal') ? 'rgba(234, 0, 67, 0.2)' : 'rgba(45, 106, 79, 0.2)'; },
+                stroke: function(el) { return el.classList.contains('petal') ? '#ff0055' : '#40916c'; },
+                easing: 'easeInOutQuad', duration: 2000,
+                complete: startHeartbeat
+            }, '-=1000')
+            .add({ // Mostrar cita
+                targets: '.quote-box', opacity: 1, translateY: 0,
+                duration: 1500, easing: 'easeOutExpo'
+            }, '-=500');
+
+            // --- LATIDO (GLOW) Y FLOTACIÓN ---
+            function startHeartbeat() {
+                anime({ // Pulso de luz
+                    targets: '.petal',
+                    filter: ['drop-shadow(0 0 5px #ff0055)', 'drop-shadow(0 0 25px #ff0055)'],
+                    easing: 'easeInOutSine', duration: 2000, direction: 'alternate', loop: true
+                });
+                anime({ // Flotación suave (ahora centrada)
+                    targets: '.rose-svg',
+                    translateY: [0, -10], // Se mueve solo hacia arriba y vuelve al centro
+                    easing: 'easeInOutSine', duration: 4000, direction: 'alternate', loop: true
+                });
+            }
+
+            // --- LUCIÉRNAGAS ---
+            const container = document.getElementById('fireflies-container');
+            for (let i = 0; i < 20; i++) {
+                let div = document.createElement('div');
+                div.classList.add('firefly');
+                div.style.left = Math.random() * 100 + '%';
+                div.style.top = Math.random() * 100 + '%';
+                container.appendChild(div);
+                animateFirefly(div);
+            }
+
+            function animateFirefly(el) {
+                anime({
+                    targets: el,
+                    translateX: function() { return anime.random(-40, 40); },
+                    translateY: function() { return anime.random(-40, 40); },
+                    opacity: [0, 1, 0],
+                    easing: 'easeInOutSine',
+                    duration: function() { return anime.random(3000, 6000); },
+                    delay: function() { return anime.random(0, 2000); },
+                    complete: function(anim) { animateFirefly(el); }
+                });
+            }
+
+            // --- APARICIÓN DEL LIBRO ---
+anime({
+    targets: '.book',
+    opacity: 1,
+    translateY: 0,
+    delay: 6000,   // aparece después de que termina la rosa
+    duration: 1500,
+    easing: 'easeOutExpo'
+});
+
+// --- CONTROL DEL LIBRO ---
+const book = document.getElementById('book');
+const cover = document.getElementById('book-cover');
+const pages = document.querySelectorAll('.page');
+const nextBtn = document.getElementById('nextPage');
+
+let currentPage = 0;
+let isOpen = false;
+
+cover.addEventListener('click', () => {
+    if (!isOpen) {
+        // Abrir libro
+        book.classList.add('open');
+        isOpen = true;
+    } else {
+        // Cerrar libro
+        book.classList.remove('open');
+        isOpen = false;
+
+        // Volver a la primera página
+        pages[currentPage].classList.remove('active');
+        currentPage = 0;
+        pages[0].classList.add('active');
+    }
+});
+
+
+nextBtn.addEventListener('click', () => {
+    pages[currentPage].classList.remove('active');
+    currentPage++;
+
+    if (currentPage >= pages.length) {
+        currentPage = pages.length - 1;
+        return;
+    }
+
+    pages[currentPage].classList.add('active');
+});
+
+
+
+        });
+    </script>
+</body>
+</html>
